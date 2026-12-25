@@ -93,7 +93,8 @@ Rencana 6 minggu: M1 setup + hello VR · M2 rumah tipe 36 ProBuilder · M3 katal
 - Editor settings: Visible Meta Files, Force Text.
 
 ## STATUS SEKARANG (2026-12-25) — mulai dari sini
-Langkah 1–7 Minggu 1 **selesai** (1–6 sudah di-push) ke `https://github.com/doliq/Domi` (publik, branch `main`, Git LFS aktif). Commit terakhir: `be703be chore: add XR packages (OpenXR, Unity OpenXR Meta, XRI + Starter Assets)`.
+Langkah 1–8 Minggu 1 **selesai dan sudah di-push** ke `https://github.com/doliq/Domi` (publik, branch `main`, Git LFS aktif). Commit langkah 8: `9f382bd`.
+- Push dari shell Claude Code sering timeout ke github.com:443 (jaringan); kalau gagal, Oliq push dari terminal sendiri. Jangan matikan `lfs.locksverify`.
 - Git: `.gitignore` + `.gitattributes` (LFS) ada; remote `origin` sudah benar. Commit **tanpa** trailer/atribusi Claude — Oliq satu-satunya contributor.
 - Struktur `Assets/_Project/` sudah dibuat; aset template dirapikan; scene utama `_Project/Scenes/Sandbox_HelloVR` (sudah di Scene List).
 - Package terpasang: XR Plugin Management 4.7.0, OpenXR 1.18.1, Unity OpenXR Meta 2.7.0 (+ AR Foundation 6.6.0, XR Composition Layers sebagai dependensi), XRI 3.3.2 + sample Starter Assets (`Assets/Samples/XR Interaction Toolkit/3.3.2/Starter Assets/` — jangan dipindah), Input System 1.20.1. Tidak ada Oculus XR Plugin / Meta XR SDK.
@@ -104,9 +105,11 @@ Langkah 1–7 Minggu 1 **selesai** (1–6 sudah di-push) ke `https://github.com/
 - Asmdef `Domi.Core` (tanpa referensi package, `overrideReferences` true → di M5 tambahkan DLL Newtonsoft ke `precompiledReferences`) dan `Domi.Platform.VR` (→ Core, XRI, CoreUtils, InputSystem). Warning "will not be compiled, because it has no scripts" normal sampai ada script.
 - Unity CLI 1.4.0 + `com.unity.pipeline` 1.2.0 terpasang; Editor bisa dikontrol dari Claude Code (`unity status --project-path E:/Unity/Domi`).
 
+- **Langkah 8 selesai** (via `AgentScripts/DomiStep8.cs`, idempotent, `--args '[true]'` = dry run): scene `Sandbox_HelloVR` berisi prefab `XR Origin (XR Rig)` (XRI 3.3.2 tidak punya prefab "XR Interaction Setup"), Tracking Origin = Floor, XR Interaction Manager, EventSystem (XRUIInputModule), `Floor` (Plane 2,1,2 + TeleportationArea, static), `ScaleCube_1m` di (0, 0.5, 2), Directional Light. Main Camera dan Global Volume dihapus (post-processing off).
+- Sudah dicek: runtime OpenXR aktif di PC = Meta/Oculus; Standalone + Android pakai OpenXR Loader, Init on Startup on; Android SDK bawaan Unity terpasang.
+
 ### Langkah berikutnya, urut
-8. Scene Sandbox_HelloVR: hapus Main Camera, pasang prefab **XR Interaction Setup** dari Starter Assets, Plane (scale 2,1,2) + Teleportation Area, Cube 1×1×1 patokan skala, Tracking Origin Mode = Floor, masukkan ke Scene List.
-9. Tes via Quest Link, lalu Build And Run ke Quest. Cek fps (OVR Metrics / MQDH).
+9. Tes Play Mode via Quest Link (skala kubus, controller ter-track, teleport thumbstick kanan, snap turn). Lalu Build And Run ke Quest (Developer Mode + USB debugging diizinkan; build IL2CPP pertama 10–20 menit), cek fps (OVR Metrics / MQDH / tool perf Meta VR).
 
 **Selesai Minggu 1 kalau:** app terbuka di Quest, lantai + kubus skala benar, controller ter-track, teleport jalan, 72 fps stabil, semua ter-push ke GitHub.
 
