@@ -10,7 +10,7 @@ Jujur dan kritis: kalau ide Oliq ga masuk akal, melebar dari scope, atau ada car
 
 ## Aturan keras
 - **Jangan install package atau aset baru tanpa menjelaskan alasannya dan menunggu persetujuan.**
-- **Jangan ubah ProjectSettings / Build Profile / XR settings sendiri** — Oliq yang klik di Editor; kamu memandu.
+- **ProjectSettings / Build Profile / XR settings / scene boleh diubah lewat Unity CLI + Pipeline** (`unity command`, `--project-path E:/Unity/Domi`), dengan syarat: jelaskan dulu apa yang diubah, buat titik balik git (commit bersih) sebelum perubahan besar, cek Console setelahnya, dan Oliq meninjau diff sebelum commit. Jangan hand-edit file scene/asset/settings kalau Editor bisa dikontrol.
 - **Jangan pindahkan aset di Assets/ lewat filesystem** (.meta bisa putus). Pemindahan aset dilakukan dari jendela Project di Unity.
 - **JANGAN pakai Oculus XR Plugin, Meta XR SDK, Meta Interaction SDK, Building Blocks**, atau tool `metavr_unity_setup` dari plugin Meta VR. Tool logcat/perf dari plugin Meta VR boleh dipakai.
 - Jangan pakai skill `/new-unity-project` atau setup otomatis lain dari plugin Unity untuk project ini.
@@ -27,7 +27,7 @@ Jujur dan kritis: kalau ide Oliq ga masuk akal, melebar dari scope, atau ada car
 - XR: OpenXR Plugin + **Unity OpenXR: Meta**; interaksi: **XR Interaction Toolkit (XRI)**; Input System
 - Package nanti (minggu terkait, setelah disetujui): ProBuilder (M2), Addressables, Newtonsoft JSON (`com.unity.nuget.newtonsoft-json`, M5), TextMeshPro
 - Git + GitHub + Git LFS. Tools: Blender, Meta Quest Developer Hub
-- Claude Code: Unity Plugin (skill) sudah terpasang. MCP/live editor control **ditunda** sampai Hello VR jalan dan Git punya commit pertama.
+- Claude Code: Unity Plugin (skill) terpasang. Live editor control lewat **Unity CLI (1.4.0) + package `com.unity.pipeline` (1.2.0)** — dipakai sejak 2026-12-25 (bukan MCP; skill Unity menyarankan CLI kalau ada shell).
 
 ## Arsitektur
 SATU sistem, DUA pintu masuk. Core dipakai bersama VR dan web; yang beda per platform hanya input dan UI.
@@ -86,26 +86,25 @@ Rencana 6 minggu: M1 setup + hello VR · M2 rumah tipe 36 ProBuilder · M3 katal
 - URP untuk Quest: HDR off, MSAA 4x (manual), render scale 1.0, depth/opaque texture off, post-processing off.
 
 ## Setting target (Oliq yang klik)
-- Build Profile: **Meta Quest** (Vulkan, min API 32, target API 32, IL2CPP, ARM64, Single Pass Instanced). Naikkan target API ke 34 hanya saat mau masuk Meta Store.
+- Platform: **Android** biasa (profile "Meta Quest" tidak terpasang di Editor ini; preset-nya diset manual lewat `AgentScripts/DomiStep7.cs`): Vulkan saja, ASTC, min API 32, target API 32, IL2CPP, ARM64, Single Pass Instanced. Naikkan target API ke 34 hanya saat mau masuk Meta Store. Tes Quest Link di Play Mode tetap memakai setting XR Windows (Standalone).
 - XR Plug-in Management: OpenXR dicentang di tab Windows dan Android. Mock HMD off.
 - OpenXR (Android): feature group **Meta Quest**; interaction profiles Oculus Touch + Meta Quest Touch Plus; Render Mode Single Pass Instanced. Project Validation → Fix All.
 - Player: Company `doliq`, Package Name **`com.doliq.domi`**, Linear color space, ASTC.
 - Editor settings: Visible Meta Files, Force Text.
 
 ## STATUS SEKARANG (2026-12-25) — mulai dari sini
-Langkah 1–6 Minggu 1 **selesai dan sudah di-push** ke `https://github.com/doliq/Domi` (publik, branch `main`, Git LFS aktif). Commit terakhir: `be703be chore: add XR packages (OpenXR, Unity OpenXR Meta, XRI + Starter Assets)`.
+Langkah 1–7 Minggu 1 **selesai** (1–6 sudah di-push) ke `https://github.com/doliq/Domi` (publik, branch `main`, Git LFS aktif). Commit terakhir: `be703be chore: add XR packages (OpenXR, Unity OpenXR Meta, XRI + Starter Assets)`.
 - Git: `.gitignore` + `.gitattributes` (LFS) ada; remote `origin` sudah benar. Commit **tanpa** trailer/atribusi Claude — Oliq satu-satunya contributor.
 - Struktur `Assets/_Project/` sudah dibuat; aset template dirapikan; scene utama `_Project/Scenes/Sandbox_HelloVR` (sudah di Scene List).
 - Package terpasang: XR Plugin Management 4.7.0, OpenXR 1.18.1, Unity OpenXR Meta 2.7.0 (+ AR Foundation 6.6.0, XR Composition Layers sebagai dependensi), XRI 3.3.2 + sample Starter Assets (`Assets/Samples/XR Interaction Toolkit/3.3.2/Starter Assets/` — jangan dipindah), Input System 1.20.1. Tidak ada Oculus XR Plugin / Meta XR SDK.
 - XR Plug-in Management: OpenXR + Meta Quest feature group dicentang di tab Windows dan Android; Mock HMD & XR Simulation off.
-- Settings OpenXR yang dipakai: `Assets/XR/Settings/OpenXR Package Settings.asset` (pakai spasi, ~64 KB). File `OpenXRPackageSettings.asset` (tanpa spasi, kosong, untracked) adalah sisa — hapus dari jendela Project.
+- Settings OpenXR yang dipakai: `Assets/XR/Settings/OpenXR Package Settings.asset` (pakai spasi, ~64 KB). File `OpenXRPackageSettings.asset` (tanpa spasi, kosong) **sengaja dibiarkan dan di-commit**: kalau dihapus, XR Management membuatnya lagi saat domain reload berikutnya dan memunculkan error "Cannot move asset ... Destination path name does already exist" + warning "OpenXR XR Plugin package Initialization not completed". Error itu tidak merusak build (yang dipakai tetap file asli).
 - Catatan insiden (2026-12-09): `Assets/XR/Settings.meta` sempat rusak (isi byte nol) → OpenXR bikin folder `Settings 1..21` dan settings dobel. Sudah diperbaiki. Kalau gejala serupa muncul: cek `.meta` folder dulu.
-- Project Validation (Android) masih punya warning yang sengaja ditunda ke langkah 7: interaction profile belum dipilih, SSAO di URP renderer.
-- `AndroidMinSdkVersion` sekarang **32** (naik otomatis dari validasi passthrough Meta), beda dari keputusan awal 29 → putuskan di langkah 7.
-- Feature group Meta Quest ikut menyalakan banyak feature MR (Camera/passthrough, Plane, Mesh, Occlusion, Anchor, Bounding Box, Colocation, Boundary Visibility). Domi VR murni → evaluasi dan matikan yang tidak perlu di langkah 7.
+- **Langkah 7 selesai** (via `AgentScripts/DomiStep7.cs`, jalankan dengan `--args '[true]'` untuk dry run / cek drift): platform aktif Android (ASTC); Company `doliq`, package `com.doliq.domi`; min/target API 32; Vulkan saja; OpenXR Android + Windows: profile Oculus Touch + Touch Plus, 10 feature MR off, Single Pass Instanced; URP `Mobile_RPAsset` HDR off / MSAA 4x / render scale 1.0; SSAO dihapus dari `PC_Renderer`.
+- Asmdef `Domi.Core` (tanpa referensi package, `overrideReferences` true → di M5 tambahkan DLL Newtonsoft ke `precompiledReferences`) dan `Domi.Platform.VR` (→ Core, XRI, CoreUtils, InputSystem). Warning "will not be compiled, because it has no scripts" normal sampai ada script.
+- Unity CLI 1.4.0 + `com.unity.pipeline` 1.2.0 terpasang; Editor bisa dikontrol dari Claude Code (`unity status --project-path E:/Unity/Domi`).
 
 ### Langkah berikutnya, urut
-7. Setting sesuai bagian "Setting target" + URP Quest, plus: matikan feature MR yang tidak perlu, pilih interaction profile Oculus Touch + Meta Quest Touch Plus, putuskan min API (29 vs 32), matikan SSAO. Commit.
 8. Scene Sandbox_HelloVR: hapus Main Camera, pasang prefab **XR Interaction Setup** dari Starter Assets, Plane (scale 2,1,2) + Teleportation Area, Cube 1×1×1 patokan skala, Tracking Origin Mode = Floor, masukkan ke Scene List.
 9. Tes via Quest Link, lalu Build And Run ke Quest. Cek fps (OVR Metrics / MQDH).
 
@@ -128,8 +127,11 @@ Sebelum Minggu 2: putuskan ukuran sel grid (0,25 m atau 0,5 m).
 | 2026-12-08 | Repo GitHub publik `doliq/Domi`, commit tanpa atribusi Claude | Portofolio; Oliq satu-satunya contributor |
 | 2026-12-25 | Starter Assets XRI dibiarkan di `Assets/Samples/` (tidak dipindah ke `_Project`) | Lokasi bawaan Unity untuk sample; aman saat update XRI |
 | 2026-12-25 | Min Android API 32 (bukan 29); target API 32 | Semua Quest yang didukung sudah Android 12L+; menghindari konflik validasi Meta |
+| 2026-12-25 | Live editor control via Unity CLI + Pipeline dipakai sekarang (menggantikan "CLI off" 12-08 dan "MCP ditunda" 12-08); aturan "Oliq yang klik" dilonggarkan jadi "Claude ubah lewat CLI, Oliq review diff" | Mempercepat setup; semua perubahan tetap tercatat di git dan ditinjau |
+| 2026-12-25 | Target build Android biasa (setara preset Meta Quest); MVP = app native Quest. Web-first/WebXR (Quest lewat browser) TIDAK untuk MVP | Unity tidak punya WebXR resmi (hanya WebXR Export pihak ketiga, kompatibilitas Unity 6.3 belum pasti); performa 72 fps di browser berisiko; scope 6 minggu. Lintas device tetap lewat Core bersama + build Web di Tahap 3 |
 | 2026-12-25 | Feature MR Meta (passthrough, plane, mesh, occlusion, anchor, dll.) OFF untuk MVP | Domi VR murni; hemat CPU/GPU dan izin kamera. MR → tahap berikutnya kalau perlu |
 
 ## Pertanyaan terbuka
 - Ukuran sel grid (0,25 m atau 0,5 m)
 - Perkiraan biaya aset berbayar, kalau ada
+- (Tahap 3) Quest lewat link browser (WebXR) selain app native? Evaluasi dengan spike: project terpisah + WebXR Export (De-Panther) + XRI, ukur fps di Quest Browser
