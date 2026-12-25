@@ -92,21 +92,20 @@ Rencana 6 minggu: M1 setup + hello VR · M2 rumah tipe 36 ProBuilder · M3 katal
 - Player: Company `doliq`, Package Name **`com.doliq.domi`**, Linear color space, ASTC.
 - Editor settings: Visible Meta Files, Force Text.
 
-## STATUS SEKARANG (2026-12-08) — mulai dari sini
-Project dibuat di `E:\Unity\Domi` (Unity 6.3, Universal 3D, AI Assistant off, Unity CLI off).
-- `git init` sudah, `origin` sudah ada (URL mungkin masih placeholder `USERNAME_LU` → cek `git remote -v`).
-- **Belum ada commit.** `.gitignore` dan `.gitattributes` BELUM ADA di root → `git status` masih menampilkan Library/, Temp/, Logs/, UserSettings/, *.csproj, *.sln.
-- Dulu sempat menjalankan git di `C:\Windows\System32` (ada folder `.git` nyasar di sana). Pastikan Oliq sudah menghapusnya (`rmdir /s /q C:\Windows\System32\.git` sebagai admin) — jangan hapus apa pun selain itu.
-- XR Plug-in Management sudah dibuka, OpenXR belum dicentang. Package XR belum semua dicek.
+## STATUS SEKARANG (2026-12-25) — mulai dari sini
+Langkah 1–6 Minggu 1 **selesai dan sudah di-push** ke `https://github.com/doliq/Domi` (publik, branch `main`, Git LFS aktif). Commit terakhir: `be703be chore: add XR packages (OpenXR, Unity OpenXR Meta, XRI + Starter Assets)`.
+- Git: `.gitignore` + `.gitattributes` (LFS) ada; remote `origin` sudah benar. Commit **tanpa** trailer/atribusi Claude — Oliq satu-satunya contributor.
+- Struktur `Assets/_Project/` sudah dibuat; aset template dirapikan; scene utama `_Project/Scenes/Sandbox_HelloVR` (sudah di Scene List).
+- Package terpasang: XR Plugin Management 4.7.0, OpenXR 1.18.1, Unity OpenXR Meta 2.7.0 (+ AR Foundation 6.6.0, XR Composition Layers sebagai dependensi), XRI 3.3.2 + sample Starter Assets (`Assets/Samples/XR Interaction Toolkit/3.3.2/Starter Assets/` — jangan dipindah), Input System 1.20.1. Tidak ada Oculus XR Plugin / Meta XR SDK.
+- XR Plug-in Management: OpenXR + Meta Quest feature group dicentang di tab Windows dan Android; Mock HMD & XR Simulation off.
+- Settings OpenXR yang dipakai: `Assets/XR/Settings/OpenXR Package Settings.asset` (pakai spasi, ~64 KB). File `OpenXRPackageSettings.asset` (tanpa spasi, kosong, untracked) adalah sisa — hapus dari jendela Project.
+- Catatan insiden (2026-12-09): `Assets/XR/Settings.meta` sempat rusak (isi byte nol) → OpenXR bikin folder `Settings 1..21` dan settings dobel. Sudah diperbaiki. Kalau gejala serupa muncul: cek `.meta` folder dulu.
+- Project Validation (Android) masih punya warning yang sengaja ditunda ke langkah 7: interaction profile belum dipilih, SSAO di URP renderer.
+- `AndroidMinSdkVersion` sekarang **32** (naik otomatis dari validasi passthrough Meta), beda dari keputusan awal 29 → putuskan di langkah 7.
+- Feature group Meta Quest ikut menyalakan banyak feature MR (Camera/passthrough, Plane, Mesh, Occlusion, Anchor, Bounding Box, Colocation, Boundary Visibility). Domi VR murni → evaluasi dan matikan yang tidak perlu di langkah 7.
 
 ### Langkah berikutnya, urut
-1. Tutup Unity. Buat `.gitignore` (standar Unity 6: Library, Temp, Obj, Build(s), Logs, UserSettings, MemoryCaptures, Recordings, .vs/.vscode/.idea, *.csproj, *.sln, *.apk, *.aab, dsb.) dan `.gitattributes` (`* text=auto`; YAML Unity .unity/.prefab/.asset/.mat/.meta sebagai text eol=lf, TIDAK di LFS; LFS untuk .fbx .obj .blend .glb .gltf .png .jpg .jpeg .tga .tif .psd .exr .hdr .wav .mp3 .ogg .mp4 .mov .ttf .otf).
-2. `git status` → hanya boleh: .gitattributes, .gitignore, .vsconfig, Assets/, Packages/, ProjectSettings/.
-3. Commit 1: hanya .gitignore + .gitattributes ("chore: gitignore + LFS config"). Commit 2: sisanya ("chore: Unity 6.3 URP project skeleton").
-4. Cek/perbaiki remote (`git remote set-url origin https://github.com/<username>/Domi.git`), lalu `git push -u origin main`.
-5. Buat folder `Assets/_Project/...` (boleh via filesystem selagi Unity tertutup). Buka Unity, lalu dari jendela Project: hapus TutorialInfo/Readme (kalau ada), pindahkan `Assets/Settings` → `_Project/Settings`, `InputSystem_Actions.inputactions` → `_Project/Settings` (jangan dihapus), SampleScene → `_Project/Scenes/Sandbox_HelloVR`. Commit.
-6. Package Manager: XR Plug-in Management, OpenXR, Unity OpenXR: Meta (menarik AR Foundation — normal), XR Interaction Toolkit + sample Starter Assets, Input System. Commit.
-7. Setting sesuai bagian "Setting target" + URP Quest. Commit.
+7. Setting sesuai bagian "Setting target" + URP Quest, plus: matikan feature MR yang tidak perlu, pilih interaction profile Oculus Touch + Meta Quest Touch Plus, putuskan min API (29 vs 32), matikan SSAO. Commit.
 8. Scene Sandbox_HelloVR: hapus Main Camera, pasang prefab **XR Interaction Setup** dari Starter Assets, Plane (scale 2,1,2) + Teleportation Area, Cube 1×1×1 patokan skala, Tracking Origin Mode = Floor, masukkan ke Scene List.
 9. Tes via Quest Link, lalu Build And Run ke Quest. Cek fps (OVR Metrics / MQDH).
 
@@ -126,7 +125,11 @@ Sebelum Minggu 2: putuskan ukuran sel grid (0,25 m atau 0,5 m).
 | 2026-12-08 | Build profile Meta Quest default (Vulkan, IL2CPP, ARM64, API 29/32) | Ikut default Unity 6.3; target API 34 saat masuk Meta Store |
 | 2026-12-08 | Unity CLI & AI Assistant off saat buat project | Eksperimental / butuh langganan, belum dibutuhkan |
 | 2026-12-08 | Claude Code + Unity Plugin (skill) dipakai; MCP live editor ditunda | Hindari variabel baru sebelum baseline VR stabil; Git dulu sebagai pengaman |
+| 2026-12-08 | Repo GitHub publik `doliq/Domi`, commit tanpa atribusi Claude | Portofolio; Oliq satu-satunya contributor |
+| 2026-12-25 | Starter Assets XRI dibiarkan di `Assets/Samples/` (tidak dipindah ke `_Project`) | Lokasi bawaan Unity untuk sample; aman saat update XRI |
 
 ## Pertanyaan terbuka
 - Ukuran sel grid (0,25 m atau 0,5 m)
+- Min Android API: tetap 32 (sekarang) atau balik ke 29 (keputusan awal)? Tergantung passthrough dipakai atau tidak
+- Feature MR Meta (passthrough, plane, mesh, dll.): dimatikan semua untuk MVP?
 - Perkiraan biaya aset berbayar, kalau ada
