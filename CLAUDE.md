@@ -86,7 +86,7 @@ Rencana 6 minggu: M1 setup + hello VR · M2 rumah tipe 36 ProBuilder · M3 katal
 - URP untuk Quest: HDR off, MSAA 4x (manual), render scale 1.0, depth/opaque texture off, post-processing off.
 
 ## Setting target (Oliq yang klik)
-- Build Profile: **Meta Quest** (default: Vulkan, min API 29, target API 32, IL2CPP, ARM64, Single Pass Instanced). Naikkan target API ke 34 hanya saat mau masuk Meta Store.
+- Build Profile: **Meta Quest** (Vulkan, min API 32, target API 32, IL2CPP, ARM64, Single Pass Instanced). Naikkan target API ke 34 hanya saat mau masuk Meta Store.
 - XR Plug-in Management: OpenXR dicentang di tab Windows dan Android. Mock HMD off.
 - OpenXR (Android): feature group **Meta Quest**; interaction profiles Oculus Touch + Meta Quest Touch Plus; Render Mode Single Pass Instanced. Project Validation → Fix All.
 - Player: Company `doliq`, Package Name **`com.doliq.domi`**, Linear color space, ASTC.
@@ -127,9 +127,9 @@ Sebelum Minggu 2: putuskan ukuran sel grid (0,25 m atau 0,5 m).
 | 2026-12-08 | Claude Code + Unity Plugin (skill) dipakai; MCP live editor ditunda | Hindari variabel baru sebelum baseline VR stabil; Git dulu sebagai pengaman |
 | 2026-12-08 | Repo GitHub publik `doliq/Domi`, commit tanpa atribusi Claude | Portofolio; Oliq satu-satunya contributor |
 | 2026-12-25 | Starter Assets XRI dibiarkan di `Assets/Samples/` (tidak dipindah ke `_Project`) | Lokasi bawaan Unity untuk sample; aman saat update XRI |
+| 2026-12-25 | Min Android API 32 (bukan 29); target API 32 | Semua Quest yang didukung sudah Android 12L+; menghindari konflik validasi Meta |
+| 2026-12-25 | Feature MR Meta (passthrough, plane, mesh, occlusion, anchor, dll.) OFF untuk MVP | Domi VR murni; hemat CPU/GPU dan izin kamera. MR → tahap berikutnya kalau perlu |
 
 ## Pertanyaan terbuka
 - Ukuran sel grid (0,25 m atau 0,5 m)
-- Min Android API: tetap 32 (sekarang) atau balik ke 29 (keputusan awal)? Tergantung passthrough dipakai atau tidak
-- Feature MR Meta (passthrough, plane, mesh, dll.): dimatikan semua untuk MVP?
 - Perkiraan biaya aset berbayar, kalau ada
